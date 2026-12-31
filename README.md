@@ -83,6 +83,27 @@ codex mcp login agent-mail
 
 `codex mcp login` opens the OAuth login for the configured remote server.
 
+### Cline
+
+```bash
+cline mcp add agent-mail https://mail.agtim.io/mcp --transport http --yes
+```
+
+Run `cline mcp` and choose **Authorize OAuth** if the browser flow does not start automatically. Or add it in the MCP Servers panel (Remote Servers, transport **Streamable HTTP**):
+
+```json
+{
+  "mcpServers": {
+    "agent-mail": {
+      "type": "streamableHttp",
+      "url": "https://mail.agtim.io/mcp"
+    }
+  }
+}
+```
+
+The `cline mcp add` command was verified with Cline CLI 3.0.77 (installs as `streamableHttp` with no warnings). No Cline-specific manifest is shipped or required.
+
 ### Cursor / Grok Build
 
 In `mcp.json` (or `.cursor/mcp.json`):
@@ -215,7 +236,7 @@ Expected result: a JSON-RPC `result.tools` array of length **17** — 5 mailbox 
 | `server.json` | Official MCP Registry server manifest (`io.agtim/agent-mail`, version 1.0.0, schema `2025-12-11`) | Validated by the registry publisher before inclusion; not published to the registry by this repository |
 | `assets/icon-512.png`, `assets/icon-400.png`, `assets/logo.png`, `assets/logo.svg` | Original square Agent Mail icons (PNG 512×512 and 400×400, RGBA) and SVG master | Generated in-house with Pillow primitives; no third-party trademarks or borrowed icon paths |
 
-**Not shipped / not verified:** no manifest is included for Cline, LobeHub, Raycast, Hermes Agent, ToolSDK, Kilo, the xAI plugin marketplace, GitHub Copilot `marketplace.json`, Docker, Glama, or other directories, because no official or used manifest schema for those channels was verified for this package at publication time. Do not infer support for a platform from this repository beyond the verified packages listed above.
+**Not shipped / not verified:** no manifest is included for LobeHub, Raycast, Hermes Agent, ToolSDK, Kilo, the xAI plugin marketplace, GitHub Copilot `marketplace.json`, Docker, Glama, or other directories, because no official or used manifest schema for those channels was verified for this package at publication time. Do not infer support for a platform from this repository beyond the verified packages and the Cline setup instructions listed above. Cline needs no Cline-specific manifest: it uses a remote Streamable HTTP server entry, and the `cline mcp add` command was verified with Cline CLI 3.0.77.
 
 **Manifest notes**
 

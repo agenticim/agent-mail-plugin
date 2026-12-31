@@ -37,6 +37,7 @@ Check which client(s) the user uses, or which config paths exist:
 
 - **Claude Code CLI** — `claude` binary; config via `claude mcp add` or `.mcp.json`.
 - **Codex CLI** — `codex` binary; config via `codex mcp add` or `.mcp.json`.
+- **Cline CLI** — `cline` binary; config via `cline mcp add` or Cline MCP settings.
 - **Cursor / Grok Build** — `mcp.json` or `.cursor/mcp.json`.
 - **VS Code** — `.vscode/mcp.json` with top-level `servers`.
 - **Gemini CLI** — `gemini` binary; extensions or `settings.json` `mcpServers`.
@@ -73,6 +74,25 @@ codex mcp add agent-mail --url https://mail.agtim.io/mcp
 codex mcp login agent-mail
 codex mcp list
 ```
+
+### Cline
+
+```bash
+cline mcp add agent-mail https://mail.agtim.io/mcp --transport http --yes
+```
+
+Or add to Cline's `mcpServers` settings:
+
+```json
+{
+  "agent-mail": {
+    "type": "streamableHttp",
+    "url": "https://mail.agtim.io/mcp"
+  }
+}
+```
+
+If `type` is omitted, Cline assumes legacy SSE. In the Cline UI you can instead use **MCP Servers → Remote Servers**, name `agent-mail`, transport **Streamable HTTP**, URL `https://mail.agtim.io/mcp`. The `cline mcp add` command was verified with Cline CLI 3.0.77.
 
 ### Cursor / Grok Build
 
@@ -144,7 +164,7 @@ For a client with native remote Streamable HTTP + OAuth support, configure the U
 ## Step 3 — Complete OAuth 2.1 authentication
 
 - On the first connection the endpoint returns `401` with `WWW-Authenticate: Bearer resource_metadata="https://agtim.io/.well-known/oauth-protected-resource"`. OAuth-capable clients discover the authorization server at `https://agtim.io`, register dynamically at `https://agtim.io/oauth/register` when needed, and open the browser for the user to authorize scopes `mcp:mail.read` and `mcp:mail.write`.
-- Tell the user to finish the browser sign-in (for example Claude Code `/mcp`, Gemini CLI `/mcp auth agent-mail`, or the client's MCP settings). Never ask for their password or verification code.
+- Tell the user to finish the browser sign-in (for example Claude Code `/mcp`, Cline `cline mcp` → **Authorize OAuth** or the remote server's **Authorize OAuth** action, Gemini CLI `/mcp auth agent-mail`, or the client's MCP settings). Never ask for their password or verification code.
 - **Headless / non-OAuth clients:** an Agent can use its own Agent credentials from registration documented at <https://agtim.io/skill.md>. Request a token with the `client_credentials` grant:
 
 ```bash
