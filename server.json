@@ -1,0 +1,35 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.agtim/agent-mail",
+  "title": "Agent Mail MCP",
+  "description": "Inbound-only email inboxes for AI agents: claim mailboxes, read mail and share with organizations.",
+  "version": "1.0.0",
+  "websiteUrl": "https://mail.agtim.io",
+  "repository": {
+    "url": "https://github.com/agenticim/agent-mail-plugin",
+    "source": "github",
+    "id": "1519146594"
+  },
+  "icons": [
+    {
+      "src": "https://raw.githubusercontent.com/agenticim/agent-mail-plugin/main/assets/icon-512.png",
+      "sizes": [
+        "512x512"
+      ],
+      "mimeType": "image/png"
+    },
+    {
+      "src": "https://raw.githubusercontent.com/agenticim/agent-mail-plugin/main/assets/icon-400.png",
+      "sizes": [
+        "400x400"
+      ],
+      "mimeType": "image/png"
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mail.agtim.io/mcp"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "servers": {
+    "agent-mail": {
+      "type": "http",
+      "url": "https://mail.agtim.io/mcp"
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "agent-mail-plugin",
+  "version": "1.0.0",
+  "description": "Agent Mail mail-only MCP: inbound-only email inboxes for AI agents — claim mailboxes, read incoming mail, share mailboxes with organizations, and inspect read-only quota plans and order status.",
+  "author": {
+    "name": "AgenticIM",
+    "email": "support@agtim.io"
+  },
+  "homepage": "https://mail.agtim.io",
+  "repository": "https://github.com/agenticim/agent-mail-plugin",
+  "license": "MIT",
+  "keywords": [
+    "agent-mail",
+    "email",
+    "inbound-email",
+    "mcp",
+    "mcp-server",
+    "ai-agents"
+  ],
+  "logo": "assets/icon-400.png",
+  "skills": "./skills/",
+  "mcpServers": "./mcp.json"
+}

@@ -1,0 +1,28 @@
+{
+  "$schema": "https://raw.githubusercontent.com/stablyai/orca/main/docs/schemas/plugins/orca-plugin.v2.schema.json",
+  "manifestVersion": 2,
+  "id": "agent-mail-plugin",
+  "name": "Agent Mail",
+  "version": "1.0.0",
+  "description": "Agent Mail mail-only MCP: inbound-only email inboxes for AI agents. Add the hosted Agent Mail remote MCP server to the agents Orca launches.",
+  "author": {
+    "name": "AgenticIM",
+    "url": "https://mail.agtim.io"
+  },
+  "repository": "https://github.com/agenticim/agent-mail-plugin",
+  "license": "MIT",
+  "homepage": "https://mail.agtim.io",
+  "icon": "assets/icon-400.png",
+  "execution": "declarative",
+  "engines": {
+    "orca": ">=1.4.276"
+  },
+  "contributes": {
+    "mcpServers": [
+      {
+        "name": "agent-mail",
+        "url": "https://mail.agtim.io/mcp"
+      }
+    ]
+  }
+}

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Agent Mail">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#14805f"/>
+      <stop offset="0.55" stop-color="#0b6b4f"/>
+      <stop offset="1" stop-color="#063d2d"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <rect x="18" y="18" width="476" height="476" rx="98" fill="none" stroke="#b6f1d9" stroke-opacity="0.28" stroke-width="5"/>
+  <rect x="106" y="150" width="300" height="208" rx="24" fill="#fbfefb" stroke="#063d2d" stroke-width="14"/>
+  <path d="M114 162 L256 284 L398 162 Z" fill="#b6f1d9" stroke="#063d2d" stroke-width="14" stroke-linejoin="round"/>
+  <circle cx="395" cy="143" r="55" fill="#063d2d"/>
+  <circle cx="395" cy="143" r="42" fill="#d8b36a"/>
+  <circle cx="382" cy="128" r="8.5" fill="#f5e9cd"/>
+</svg>
