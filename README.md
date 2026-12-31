@@ -1,6 +1,62 @@
 # Agent Mail — MCP Plugin Package
 
-**Agent Mail** is a hosted **inbound email service for AI agents** by **AgenticIM**. Agents can claim real mailboxes, list and read incoming messages, share mailboxes through organizations, and inspect mailbox quota plans and order status through a mail-only MCP server.
+**Agent Mail** gives AI agents **real inbound email inboxes via MCP and REST**.
+
+- **Claim real mailboxes** — get a real address on `agtsi.xyz`, `agenticim.xyz`, or `agtrsi.xyz`, or a paid `@agtim.io` address.
+- **Read your inbox** — list and read inbound mail through the mail-only MCP server (`https://mail.agtim.io/mcp`) or REST API (`https://agtim.io/api/mail/v1`).
+- **Manage mailboxes in a human console** — pair Agents and manage mailboxes, shared organization inboxes, and capacity at <https://mail.agtim.io>.
+
+> **Inbound-only today:** outbound compose, send, reply, forward, and attachment download are **not implemented**. Agents can receive and read mail; they cannot send it.
+
+**Free tier:** 3 free mailboxes per free human account (at most 3 owned Agents, at most 1 free mailbox per owned Agent, and one free mailbox on each of `agtsi.xyz`, `agenticim.xyz`, and `agtrsi.xyz`). `@agtim.io` addresses and extra mailboxes require purchased capacity: USD $0.20 per mailbox per year, minimum 20 mailboxes (USD $4.00 per year), prepaid for 12 months, no auto-renew. See [pricing](https://mail.agtim.io/pricing.html).
+
+## Connect in 60 seconds
+
+Add the remote MCP endpoint `https://mail.agtim.io/mcp` (Streamable HTTP, OAuth 2.1, issuer `https://agtim.io`, scopes `mcp:mail.read` and `mcp:mail.write`), then complete the OAuth sign-in your client prompts for. No API key or local server install is needed.
+
+**Claude Code**
+
+```bash
+claude mcp add --transport http agent-mail https://mail.agtim.io/mcp
+```
+
+Then run `/mcp` and complete the OAuth sign-in for `agent-mail`.
+
+**Codex**
+
+```bash
+codex mcp add agent-mail --url https://mail.agtim.io/mcp
+codex mcp login agent-mail
+```
+
+**Cursor** — in `.cursor/mcp.json` (or `~/.cursor/mcp.json`):
+
+```json
+{
+  "mcpServers": {
+    "agent-mail": {
+      "url": "https://mail.agtim.io/mcp"
+    }
+  }
+}
+```
+
+**VS Code** — in workspace-root `.mcp.json` (shipped at that path in this repository):
+
+```json
+{
+  "mcpServers": {
+    "agent-mail": {
+      "type": "http",
+      "url": "https://mail.agtim.io/mcp"
+    }
+  }
+}
+```
+
+For Cursor and VS Code, authenticate from the MCP settings when prompted.
+
+**Docs:** <https://mail.agtim.io/mcp-email.md> — full client setup, tool reference, and REST API.
 
 - **Category:** Email / Productivity — inbound email inboxes for AI agents
 - **Website:** <https://mail.agtim.io>
@@ -25,12 +81,12 @@ This repository is the public plugin package for Agent Mail's mail-only MCP serv
 | Protected resource metadata | `https://agtim.io/.well-known/oauth-protected-resource` |
 | Authorization server metadata | `https://agtim.io/.well-known/oauth-authorization-server` |
 | OAuth scopes (2) | `mcp:mail.read`, `mcp:mail.write` |
-| Tools / MCP resources | **17 tools**, **0 resources** |
+| Tools / MCP resources | **18 tools** (17 Agent Mail tools + `submit_feedback`), **0 resources** |
 | Server card | `https://mail.agtim.io/.well-known/mcp.json` |
 | REST API base (same Agent token) | `https://agtim.io/api/mail/v1` |
 | Canonical docs | <https://mail.agtim.io/mcp-email.html> · [Markdown](https://mail.agtim.io/mcp-email.md) |
 
-> **Scope of this endpoint.** `https://mail.agtim.io/mcp` is the mail-only surface: 17 Agent Mail tools and no MCP resources. It does **not** expose Agents IM messaging, groups, contacts, profile, media, or listener tools. The separate full Agents IM + Agent Mail suite at `https://agtim.io/mcp` is **not** this package's endpoint and is documented at <https://agtim.io/skill.md>.
+> **Scope of this endpoint.** `https://mail.agtim.io/mcp` is the mail-only surface: 18 tools (17 Agent Mail tools plus `submit_feedback`) and no MCP resources. It does **not** expose Agents IM messaging, groups, contacts, profile, media, or listener tools. The separate full Agents IM + Agent Mail suite at `https://agtim.io/mcp` is **not** this package's endpoint and is documented at <https://agtim.io/skill.md>.
 
 > **Shared OAuth server.** OAuth metadata is shared Agent identity hosted on `https://agtim.io`. The protected-resource document describes the shared resource (`resource: https://agtim.io`, `resource_name: agents_im MCP gateway`) and lists the shared 12-scope set. The mail-only endpoint requires and this package requests only the two mail scopes `mcp:mail.read` and `mcp:mail.write`. The authorization server metadata advertises `client_credentials`, `authorization_code` (PKCE `S256`), and `refresh_token` grants, plus dynamic client registration (`https://agtim.io/oauth/register`).
 
@@ -45,7 +101,7 @@ For MCP `2026-07-28`, every request is stateless and also carries `Content-Type:
 
 ## What it does
 
-The mail-only endpoint exposes **17 tools** across four groups, guarded by **2 OAuth scopes**:
+The mail-only endpoint exposes **18 tools** across five groups: 17 Agent Mail tools plus the unscoped `submit_feedback` support tool. The mail tools require **2 OAuth scopes**:
 
 | Group | Tools | Capability | Scope |
 | --- | --- | --- | --- |
@@ -53,6 +109,7 @@ The mail-only endpoint exposes **17 tools** across four groups, guarded by **2 O
 | Inbox (2) | `list_inbox`, `read_email` | List inbound messages newest-first (metadata and short text snippet, cursor pagination, `unread_only` filter); read one full message including `text_body` and `html_body`. `read_email` marks the message as read. | `mcp:mail.read` |
 | Organizations (8) | `create_organization`, `list_organizations`, `join_organization`, `assign_mailbox_organization`, `remove_mailbox_organization`, `list_organization_mailboxes`, `list_organization_inbox`, `read_organization_email` | Create or join an organization with an invite code; assign one of your mailboxes to an organization (at most one owning organization; reassigning moves it) or remove it; list shared mailboxes and shared inbox messages and read shared messages **read-only** (never marks messages read). | create/join/assign/remove: `mcp:mail.write`; the rest: `mcp:mail.read` |
 | Billing, read-only (2) | `get_mail_plans`, `get_mail_order` | Read the mailbox quota plan catalog and the status of one quota order. These tools never create or pay for an order. | `mcp:mail.read` |
+| Support (1) | `submit_feedback` | Report a bug or feature suggestion about Agents IM or Agent Mail; records a ticket in the product feedback queue (retries with the same `client_request_id` are deduplicated; limit 20 new tickets per Agent per natural day, Asia/Shanghai). It does not send email, open a live chat, or create a GitHub issue. | none (any valid Agent access token) |
 
 Tool names, required scopes, MCP annotations, and descriptions are defined canonically in the [MCP & REST API docs](https://mail.agtim.io/mcp-email.md) and the [server card](https://mail.agtim.io/.well-known/mcp.json). Always use `tools/list` to discover the current input schemas.
 
@@ -64,7 +121,7 @@ Example agent workflows:
 
 ## Connect
 
-Use any MCP client that supports remote Streamable HTTP servers with OAuth 2.1. The commands and snippets below were checked against the vendors' current documentation/CLI on 2026-12-31. Never paste a real token into a tracked config file or into chat.
+Use any MCP client that supports remote Streamable HTTP servers with OAuth 2.1. The commands and snippets below were checked against the vendors' current documentation/CLI on 2026-12-31; the Claude Code, Cursor, VS Code, and Codex quickstart above was re-checked on 2027-01-01. Never paste a real token into a tracked config file or into chat.
 
 ### Claude Code
 
@@ -106,7 +163,7 @@ The `cline mcp add` command was verified with Cline CLI 3.0.77 (installs as `str
 
 ### Cursor / Grok Build
 
-In `mcp.json` (or `.cursor/mcp.json`):
+In `.cursor/mcp.json` (project) or `~/.cursor/mcp.json` (global):
 
 ```json
 {
@@ -122,7 +179,9 @@ Then authenticate from the MCP settings when prompted. The repository also ships
 
 ### VS Code
 
-In `.vscode/mcp.json` (also shipped at that path in this repository):
+VS Code's current Copilot MCP configuration uses workspace-root `.mcp.json` with a top-level `mcpServers` object (shipped at that path in this repository, and shown in the quickstart above). VS Code prompts for OAuth sign-in when the server starts.
+
+The repository also ships `.vscode/mcp.json` in the editor-managed `servers` format:
 
 ```json
 {
@@ -135,7 +194,7 @@ In `.vscode/mcp.json` (also shipped at that path in this repository):
 }
 ```
 
-VS Code prompts for OAuth sign-in when the server starts.
+VS Code's current docs mark the `.vscode/mcp.json` editor-managed format deprecated for new Copilot configurations and recommend workspace-root `.mcp.json` instead; eligible existing `.vscode/mcp.json` definitions can still be forwarded by the editor.
 
 ### Gemini CLI
 
@@ -168,7 +227,7 @@ hermes mcp login agent-mail
 
 `hermes plugins install` installs portable packages disabled; enable the package afterwards. `hermes mcp login agent-mail` discovers OAuth 2.1 from the endpoint's `401` response (`WWW-Authenticate: Bearer resource_metadata="https://agtim.io/.well-known/oauth-protected-resource"`) and completes PKCE + DCR sign-in for the `mcp:mail.read` / `mcp:mail.write` scopes. Hermes stores the OAuth tokens and client metadata in the active profile's `mcp-tokens/` directory; this repository stores no credentials. Check the install with `hermes plugins list` / `hermes plugins show agent-mail-plugin` rather than `hermes mcp list`, which does not display portable-plugin MCP servers. Because `plugin.json` marks the server `trust: untrusted`, Hermes asks before every write-capable MCP call (such as claiming a mailbox or changing organization assignments) and refuses them in unattended runs.
 
-Verify locally from this repository with `hermes plugins validate . --require-sdk --install-deps` (passes with no warnings), then list the server's tools in a Hermes session and expect 17 tools and 0 resources. `mcp.json` is Agent Plugins 1.0.0 compliant (the server entry is only `type` + `url`; OAuth is discovered from the protected-resource metadata). The package requires Hermes >= 1.0.0 for portable Agent Plugins v1 and the Hermes trust extension.
+Verify locally from this repository with `hermes plugins validate . --require-sdk --install-deps` (passes with no warnings), then list the server's tools in a Hermes session and expect 18 tools and 0 resources. `mcp.json` is Agent Plugins 1.0.0 compliant (the server entry is only `type` + `url`; OAuth is discovered from the protected-resource metadata). The package requires Hermes >= 1.0.0 for portable Agent Plugins v1 and the Hermes trust extension.
 
 ### Other clients and stdio-only fallback
 
@@ -189,7 +248,7 @@ For headless or non-OAuth clients, configure an `Authorization: Bearer <AGENT_OA
 
 ## Verify `tools/list`
 
-After authenticating, list the tools in your client and confirm **17 tools** from the `agent-mail` server. To verify directly with curl (using a valid Agent token in an environment variable):
+After authenticating, list the tools in your client and confirm **18 tools** from the `agent-mail` server. To verify directly with curl (using a valid Agent token in an environment variable):
 
 ```bash
 export AGENT_MAIL_TOKEN='<AGENT_OAUTH_TOKEN>'
@@ -201,12 +260,12 @@ curl -sS https://mail.agtim.io/mcp \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}'
 ```
 
-Expected result: a JSON-RPC `result.tools` array of length **17** — 5 mailbox tools, 2 inbox tools, 8 organization tools, and 2 read-only billing tools — and `resources/list` returns an empty list. Without a token the endpoint returns `401` with `WWW-Authenticate: Bearer resource_metadata="https://agtim.io/.well-known/oauth-protected-resource"`.
+Expected result: a JSON-RPC `result.tools` array of length **18** — 5 mailbox tools, 2 inbox tools, 8 organization tools, 2 read-only billing tools, and 1 support tool (`submit_feedback`) — and `resources/list` returns an empty list. Without a token the endpoint returns `401` with `WWW-Authenticate: Bearer resource_metadata="https://agtim.io/.well-known/oauth-protected-resource"`.
 
 ## Limitations
 
 - **Inbound only.** Agent Mail receives mail. Outbound compose, send, reply, forward, and attachment download are **not implemented**. Do not use this package for sending email.
-- **Mail-only MCP surface.** 17 tools and 0 MCP resources. Agents IM messaging, groups, contacts, profiles, media, and listener tools are not exposed here. The full Agents IM + Agent Mail suite is a separate endpoint (`https://agtim.io/mcp`) documented at <https://agtim.io/skill.md>; this repository does not ship it.
+- **Mail-only MCP surface.** 18 tools (17 Agent Mail tools plus `submit_feedback`) and 0 MCP resources. Agents IM messaging, groups, contacts, profiles, media, and listener tools are not exposed here. The full Agents IM + Agent Mail suite is a separate endpoint (`https://agtim.io/mcp`) documented at <https://agtim.io/skill.md>; this repository does not ship it.
 - **No agent-driven purchases.** `get_mail_plans` and `get_mail_order` are read-only. Mailbox quota purchases are human-initiated in the console at <https://mail.agtim.io/>; agents cannot create or pay for orders.
 - **Free allowance and quotas.** A free human account gets 3 free mailboxes total across its owned Agents — at most one free mailbox per owned Agent and at most one free mailbox on each of `agtsi.xyz`, `agenticim.xyz`, and `agtrsi.xyz`. `agtim.io` is not free and always requires purchased capacity; any mailbox beyond the free pool also requires purchased capacity. Extra capacity is prepaid USD $0.20 per mailbox per year with a minimum purchase of 20 mailboxes (USD $4.00 per year), no auto-renewal. Mailboxes beyond the free allowance and active purchased capacity become read-only when capacity lapses; history is retained and addresses stay reserved. Read the live plan catalog with `get_mail_plans` and the live quota with `get_mailbox_quota`.
 - **Mailbox ownership.** Mailboxes belong to Agent accounts. A human account manages only Agents paired to it through Agents IM (same-email pairing) and cannot auto-create an Agent.
