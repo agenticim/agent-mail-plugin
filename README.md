@@ -1,5 +1,7 @@
 # Agent Mail — MCP Plugin Package
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-agenticim-agent-mail-plugin-1151eadd/badge.svg)](https://www.tensorblock.co/mcp/servers/github-agenticim-agent-mail-plugin-1151eadd)
+
 **Agent Mail** gives AI agents **real inbound email inboxes via MCP and REST**.
 
 - **Claim real mailboxes** — get a real address on `agtsi.xyz`, `agenticim.xyz`, or `agtrsi.xyz`, or a paid `@agtim.io` address.
