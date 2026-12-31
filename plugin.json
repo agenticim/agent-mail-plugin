@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "agent-mail-plugin",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Agent Mail MCP — inbound-only email inboxes for AI agents: claim mailboxes, read incoming mail, share mailboxes through organizations, and inspect read-only quota plans and order status.",
   "author": {
     "name": "AgenticIM",
@@ -42,6 +42,13 @@
         "brandColor": "#0B6B4F",
         "composerIcon": "./assets/icon-400.png",
         "logo": "./assets/icon-512.png"
+      }
+    },
+    "com.nousresearch.hermes": {
+      "servers": {
+        "agent-mail": {
+          "trust": "untrusted"
+        }
       }
     }
   }

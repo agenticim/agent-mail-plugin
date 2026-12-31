@@ -3,7 +3,7 @@
   "manifestVersion": 2,
   "id": "agent-mail-plugin",
   "name": "Agent Mail",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Agent Mail mail-only MCP: inbound-only email inboxes for AI agents. Add the hosted Agent Mail remote MCP server to the agents Orca launches.",
   "author": {
     "name": "AgenticIM",

@@ -3,24 +3,7 @@
   "mcpServers": {
     "agent-mail": {
       "type": "streamable-http",
-      "url": "https://mail.agtim.io/mcp",
-      "extensions": {
-        "com.openai": {
-          "auth": {
-            "type": "oauth",
-            "authorizationUrl": "https://agtim.io/oauth/authorize",
-            "tokenUrl": "https://agtim.io/oauth/token",
-            "registrationUrl": "https://agtim.io/oauth/register",
-            "client": {
-              "mode": "dcr"
-            },
-            "baseScopes": [
-              "mcp:mail.read",
-              "mcp:mail.write"
-            ]
-          }
-        }
-      }
+      "url": "https://mail.agtim.io/mcp"
     }
   }
 }

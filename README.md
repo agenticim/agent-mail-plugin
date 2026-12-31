@@ -6,7 +6,7 @@
 - **Website:** <https://mail.agtim.io>
 - **Publisher:** AgenticIM (GitHub org [`agenticim`](https://github.com/agenticim))
 - **MCP endpoint (this package):** `https://mail.agtim.io/mcp`
-- **Package version:** 1.0.0
+- **Package version:** 1.0.1
 - **License:** MIT
 
 This repository is the public plugin package for Agent Mail's mail-only MCP server: manifests for MCP-capable clients and marketplaces, an Agent Skill, agent-executable install instructions, icons, and the Official MCP Registry manifest. It contains **no server code** — the service is hosted at <https://mail.agtim.io> and there is no local process, npm package, or API key to install.
@@ -140,7 +140,7 @@ VS Code prompts for OAuth sign-in when the server starts.
 ### Gemini CLI
 
 ```bash
-gemini extensions install https://github.com/agenticim/agent-mail-plugin --ref v1.0.0
+gemini extensions install https://github.com/agenticim/agent-mail-plugin --ref v1.0.1
 ```
 
 The extension declares the `agent-mail` MCP server through `gemini-extension.json` (`mcpServers.<name>.type: http` + `url`, Streamable HTTP) and loads `GEMINI.md`. Then run `/mcp auth agent-mail` inside Gemini CLI to complete OAuth. Without the extension you can also run `gemini mcp add --transport http agent-mail https://mail.agtim.io/mcp`, or add a manual `~/.gemini/settings.json` entry:
@@ -155,6 +155,20 @@ The extension declares the `agent-mail` MCP server through `gemini-extension.jso
   }
 }
 ```
+
+### Hermes Agent
+
+Hermes Agent (>= 1.0.0) loads this repository as a portable Agent Plugins v1 package (`plugin.json` + `mcp.json` + `skills/agent-mail/SKILL.md`). There is no `plugin.yaml` and no Python code: a native `plugin.yaml` would take precedence over the portable manifest and stop the portable MCP server and skill from loading, so do not add one.
+
+```bash
+hermes plugins install agenticim/agent-mail-plugin   # or, after catalog listing: hermes plugins install agent-mail-plugin
+hermes plugins enable agent-mail-plugin
+hermes mcp login agent-mail
+```
+
+`hermes plugins install` installs portable packages disabled; enable the package afterwards. `hermes mcp login agent-mail` discovers OAuth 2.1 from the endpoint's `401` response (`WWW-Authenticate: Bearer resource_metadata="https://agtim.io/.well-known/oauth-protected-resource"`) and completes PKCE + DCR sign-in for the `mcp:mail.read` / `mcp:mail.write` scopes. Hermes stores the OAuth tokens and client metadata in the active profile's `mcp-tokens/` directory; this repository stores no credentials. Check the install with `hermes plugins list` / `hermes plugins show agent-mail-plugin` rather than `hermes mcp list`, which does not display portable-plugin MCP servers. Because `plugin.json` marks the server `trust: untrusted`, Hermes asks before every write-capable MCP call (such as claiming a mailbox or changing organization assignments) and refuses them in unattended runs.
+
+Verify locally from this repository with `hermes plugins validate . --require-sdk --install-deps` (passes with no warnings), then list the server's tools in a Hermes session and expect 17 tools and 0 resources. `mcp.json` is Agent Plugins 1.0.0 compliant (the server entry is only `type` + `url`; OAuth is discovered from the protected-resource metadata). The package requires Hermes >= 1.0.0 for portable Agent Plugins v1 and the Hermes trust extension.
 
 ### Other clients and stdio-only fallback
 
@@ -225,7 +239,8 @@ Expected result: a JSON-RPC `result.tools` array of length **17** — 5 mailbox 
 | `README.md` | This document | — |
 | `llms-install.md` | Agent-executable (Cline-style) install instructions | — |
 | `skills/agent-mail/SKILL.md` | Agent Skill (YAML frontmatter `name`, `description`) | Agent Skills format (kebab-case `name`, `description`) |
-| `plugin.json`, `mcp.json` | Portable Agent Plugins 1.0.0 manifest + MCP server config (used by OpenAI/Codex and Cursor/Grok Build; root `mcp.json` is the Agent Plugins MCP config) | Verified against <https://agent-plugins.org/schemas/1.0.0/plugin.schema.json> and <https://agent-plugins.org/schemas/1.0.0/mcp.schema.json>; `mcp.json` follows OpenAI's documented public-submission example (see note below) |
+| `plugin.json`, `mcp.json` | Portable Agent Plugins 1.0.0 manifest + MCP server config (used by OpenAI/Codex, Cursor/Grok Build and Hermes Agent; root `mcp.json` is the Agent Plugins MCP config) | Verified against <https://agent-plugins.org/schemas/1.0.0/plugin.schema.json> and <https://agent-plugins.org/schemas/1.0.0/mcp.schema.json>; the server entry is only `type` + `url` (see note below) |
+| `plugin.json`, `mcp.json`, `skills/agent-mail/SKILL.md` | Hermes Agent portable Agent Plugins v1 package (Hermes >= 1.0.0) | Included; validated with `hermes plugins validate . --require-sdk --install-deps` (see Connect → Hermes Agent). No `plugin.yaml`: Hermes prefers a native manifest over the portable one. |
 | `.mcp.json` | MCP config for Claude Code plugins/projects and Codex compatibility (`type: http`, `url`) | Claude Code MCP docs (`code.claude.com/docs/en/mcp.md`); matches OpenAI's public Notion plugin example |
 | `.claude-plugin/plugin.json` | Claude Code plugin manifest | Claude Code plugin manifest reference (`code.claude.com/docs/en/plugins-reference.md`) |
 | `.codex-plugin/plugin.json` | Codex compatibility overlay (skills + MCP server reference + listing metadata) | OpenAI plugin packaging docs and OpenAI's public plugin examples (`.codex-plugin/plugin.json`) |
@@ -233,17 +248,17 @@ Expected result: a JSON-RPC `result.tools` array of length **17** — 5 mailbox 
 | `orca-plugin.json` | Orca plugin manifest format 2 with `contributes.mcpServers` (`execution: declarative`, `engines.orca >=1.4.276`) | Orca plugin manifest v2 JSON schema (`stablyai/orca/docs/schemas/plugins/orca-plugin.v2.schema.json`) and manifest reference |
 | `gemini-extension.json`, `GEMINI.md` | Gemini CLI extension manifest (`mcpServers.<name>.type: http`, `url`) and context file | Gemini CLI extension reference (`google-gemini/gemini-cli/docs/extensions/reference.md`) |
 | `.vscode/mcp.json` | VS Code workspace MCP config (`servers.<name>.type: http`, `url`) | VS Code MCP configuration reference (`microsoft/vscode-docs`, `docs/agents/reference/mcp-configuration.md`) |
-| `server.json` | Official MCP Registry server manifest (`io.agtim/agent-mail`, version 1.0.0, schema `2025-12-11`) | Validated by the registry publisher before inclusion; not published to the registry by this repository |
+| `server.json` | Official MCP Registry server manifest (`io.agtim/agent-mail`, version 1.0.1, schema `2025-12-11`) | Validated with `mcp-publisher validate`; not published to the registry by this repository |
 | `assets/icon-512.png`, `assets/icon-400.png`, `assets/logo.png`, `assets/logo.svg` | Original square Agent Mail icons (PNG 512×512 and 400×400, RGBA) and SVG master | Generated in-house with Pillow primitives; no third-party trademarks or borrowed icon paths |
 
-**Not shipped / not verified:** no manifest is included for LobeHub, Raycast, Hermes Agent, ToolSDK, Kilo, the xAI plugin marketplace, GitHub Copilot `marketplace.json`, Docker, Glama, or other directories, because no official or used manifest schema for those channels was verified for this package at publication time. Do not infer support for a platform from this repository beyond the verified packages and the Cline setup instructions listed above. Cline needs no Cline-specific manifest: it uses a remote Streamable HTTP server entry, and the `cline mcp add` command was verified with Cline CLI 3.0.77.
+**Not shipped / not verified:** no manifest is included for LobeHub, Raycast, ToolSDK, Kilo, the xAI plugin marketplace, GitHub Copilot `marketplace.json`, Docker, Glama, or other directories, because no official or used manifest schema for those channels was verified for this package at publication time. Hermes Agent is supported through the portable Agent Plugins package documented above. Do not infer support for a platform from this repository beyond the verified packages and the Cline setup instructions listed above. Cline needs no Cline-specific manifest: it uses a remote Streamable HTTP server entry, and the `cline mcp add` command was verified with Cline CLI 3.0.77.
 
 **Manifest notes**
 
-- Every manifest in this repository declares version `1.0.0` and points at `https://mail.agtim.io/mcp` (Orca/Gemini/VS Code/Claude/Codex/Cursor/Agent Plugins and `server.json`).
-- OpenAI's public-submission documentation requires an `extensions.com.openai.auth` block inside the `mcp.json` server entry for OAuth remote servers, and its published example includes it. The standalone Agent Plugins 1.0.0 `mcp.schema.json` declares `additionalProperties: false` on server entries and does not define an `extensions` key, so strict validation against that schema alone flags that documented OpenAI extension. The entry follows OpenAI's documented shape; OpenAI submission validation reads `extensions.com.openai`.
+- Every manifest in this repository declares version `1.0.1` and points at `https://mail.agtim.io/mcp` (Orca/Gemini/VS Code/Claude/Codex/Cursor/Agent Plugins and `server.json`).
+- `mcp.json` conforms to the Agent Plugins 1.0.0 `mcp.schema.json`: the server entry contains only `type` and `url` (no server-level `extensions`). OAuth is discovered from the endpoint's `401` response and protected-resource metadata (`https://agtim.io/.well-known/oauth-protected-resource`), as with other OAuth-capable remote MCP clients.
 - `orca-plugin.json` uses `execution: "declarative"` (config-only contribution, no plugin worker code) with `contributes.mcpServers`, which requires Orca `>=1.4.276`.
-- Version `1.0.0` is pinned by the annotated Git tag `v1.0.0`. The hosted service's own server card has an independent version and is not the package version.
+- Version `1.0.1` is pinned by the annotated Git tag `v1.0.1`; tag `v1.0.0` remains on the previous release. The hosted service's own server card has an independent version and is not the package version.
 
 ## Support, security, privacy, and terms
 
@@ -257,4 +272,4 @@ This repository hosts manifests, documentation, skills, and icons only; it runs 
 
 ## Versioning and license
 
-Package versions follow Semantic Versioning. Version `1.0.0` is the initial public package release; manifests, `server.json`, and the Git tag `v1.0.0` are kept in alignment. The repository content is licensed under the [MIT License](./LICENSE) — Copyright (c) 2026 AgenticIM.
+Package versions follow Semantic Versioning. Version `1.0.0` was the initial public package release; `1.0.1` adds Hermes Agent portable plugin support, makes `mcp.json` strictly Agent Plugins 1.0.0 compliant and bumps every manifest. Manifests, `server.json`, and the Git tag `v1.0.1` are kept in alignment; tag `v1.0.0` is unchanged. The repository content is licensed under the [MIT License](./LICENSE) — Copyright (c) 2026 AgenticIM.

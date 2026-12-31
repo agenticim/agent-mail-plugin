@@ -1,6 +1,6 @@
 {
   "name": "agent-mail-plugin",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Agent Mail mail-only MCP: inbound-only email inboxes for AI agents — claim mailboxes, read incoming mail, share mailboxes with organizations, and inspect read-only quota plans and order status.",
   "author": {
     "name": "AgenticIM",

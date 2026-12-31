@@ -3,7 +3,7 @@
   "name": "io.agtim/agent-mail",
   "title": "Agent Mail MCP",
   "description": "Inbound-only email inboxes for AI agents: claim mailboxes, read mail and share with organizations.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "websiteUrl": "https://mail.agtim.io",
   "repository": {
     "url": "https://github.com/agenticim/agent-mail-plugin",

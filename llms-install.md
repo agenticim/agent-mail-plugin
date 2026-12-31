@@ -18,7 +18,7 @@ Connect an MCP-capable client to the hosted Agent Mail mail-only MCP endpoint an
 - **Tools / resources:** 17 tools, 0 MCP resources
 - **Canonical docs:** <https://mail.agtim.io/mcp-email.md> (human HTML: <https://mail.agtim.io/mcp-email.html>)
 - **Server card:** <https://mail.agtim.io/.well-known/mcp.json>
-- **Package version:** 1.0.0
+- **Package version:** 1.0.1
 
 Do **not** use `https://agtim.io/mcp` for this package — that is the separate full Agents IM + Agent Mail suite, not Agent Mail's mail-only endpoint.
 
@@ -41,6 +41,7 @@ Check which client(s) the user uses, or which config paths exist:
 - **Cursor / Grok Build** — `mcp.json` or `.cursor/mcp.json`.
 - **VS Code** — `.vscode/mcp.json` with top-level `servers`.
 - **Gemini CLI** — `gemini` binary; extensions or `settings.json` `mcpServers`.
+- **Hermes Agent** — `hermes` binary (>= 1.0.0); install the portable package with `hermes plugins install`, enable it, then `hermes mcp login agent-mail`.
 - **Other MCP client** — use a remote Streamable HTTP URL entry if supported; otherwise use the `mcp-remote` stdio bridge.
 
 If it is unclear which client the user wants configured, ask one short question before editing anything.
@@ -126,7 +127,7 @@ Merge into `.vscode/mcp.json` (project) or the user-level MCP config:
 ### Gemini CLI
 
 ```bash
-gemini extensions install https://github.com/agenticim/agent-mail-plugin --ref v1.0.0
+gemini extensions install https://github.com/agenticim/agent-mail-plugin --ref v1.0.1
 ```
 
 Or register the remote server directly, or add it to `~/.gemini/settings.json`:
@@ -145,6 +146,18 @@ gemini mcp add --transport http agent-mail https://mail.agtim.io/mcp
   }
 }
 ```
+
+### Hermes Agent
+
+Hermes Agent (>= 1.0.0) loads this repository as a portable Agent Plugins v1 package (it installs disabled). Run:
+
+```bash
+hermes plugins install agenticim/agent-mail-plugin
+hermes plugins enable agent-mail-plugin
+hermes mcp login agent-mail
+```
+
+Do not add a `plugin.yaml`: Hermes prefers a native manifest over the portable one, which would stop the portable MCP server and skill from loading. `hermes mcp login` discovers OAuth from the `401` protected-resource metadata and stores tokens in the Hermes profile's `mcp-tokens/` directory. Use `hermes plugins list` (not `hermes mcp list`) to check the portable plugin. `plugin.json` marks the server `trust: untrusted`, so Hermes asks before write-capable calls (such as claiming a mailbox) and refuses them in unattended runs.
 
 ### Other clients
 
@@ -215,4 +228,4 @@ Success criteria: JSON-RPC `result.tools` has length 17. If you receive `401`, t
 - Repository: <https://github.com/agenticim/agent-mail-plugin>
 - Support: <support@agtim.io>
 - Privacy: <https://mail.agtim.io/privacy.html> · Terms: <https://mail.agtim.io/terms.html>
-- License: MIT (package version 1.0.0)
+- License: MIT (package version 1.0.1)
