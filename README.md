@@ -332,3 +332,5 @@ This repository hosts manifests, documentation, skills, and icons only; it runs 
 ## Versioning and license
 
 Package versions follow Semantic Versioning. Version `1.0.0` was the initial public package release; `1.0.1` adds Hermes Agent portable plugin support, makes `mcp.json` strictly Agent Plugins 1.0.0 compliant and bumps every manifest. Manifests, `server.json`, and the Git tag `v1.0.1` are kept in alignment; tag `v1.0.0` is unchanged. The repository content is licensed under the [MIT License](./LICENSE) — Copyright (c) 2026 AgenticIM.
+
+<!-- clauderules-verify:kA2uF6lnR9QdplcNmCsDvCBl -->
